@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       images:
-        description: 'Image tags to build and push, comma separated (e.g. 8,9,beta). Each tag must match a folder holding a Dockerfile'
+        description: 'Image tags to build and push, comma separated (e.g. 8,9,beta). Each tag must match a folder holding a Dockerfile. The highest numeric tag is also pushed as latest'
         required: true
-        default: '8,9'
+        default: '8,9,nightly'
 
 # Shared with docker.yml so two runs never push the same tags at the same time
 concurrency:
@@ -27,6 +27,7 @@ jobs:
     needs: guard
     outputs:
       images: ${{ steps.set-images.outputs.images }}
+      latest: ${{ steps.set-images.outputs.latest }}
     steps:
       - uses: actions/checkout@v7
       - id: set-images
@@ -40,6 +41,7 @@ jobs:
             echo "$available" | grep -qx "$tag" || { echo "Unknown image: $tag"; exit 1; }
           done
           echo "images=$(printf '%s\n' $selected | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          echo "latest=$(echo "$available" | grep -E '^[0-9.]+$' | sort -V | tail -n 1)" >> "$GITHUB_OUTPUT"
 
   publish:
     runs-on: ubuntu-latest
@@ -80,4 +82,6 @@ jobs:
           context: ${{ matrix.image }}
           platforms: linux/amd64
           push: true
-          tags: prestashop/docker-internal-images:${{ matrix.image }}
+          tags: |
+            prestashop/docker-internal-images:${{ matrix.image }}
+            ${{ matrix.image == needs.assess_images_exist.outputs.latest && 'prestashop/docker-internal-images:latest' || '' }}
