@@ -1,4 +1,4 @@
-FROM prestashop/prestashop:nightly
+FROM prestashop/prestashop:nightly-8.5
 ENV GET_USER=""
 ENV GET_FILE_MODULE=""
 ENV ID_MODULE=0

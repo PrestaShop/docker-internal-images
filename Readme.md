@@ -25,7 +25,7 @@ Images are being stored by default on Docker hub. They can be downloaded with:
 docker pull prestashop/docker-internal-images[:tag]
 ```
 
-Possible values for the tag are: `9`, `8`, `1.7`, `1.6`, `1.5`, `nightly`. Not providing this parameter will fallback on the highest stable PrestaShop version.
+Possible values for the tag are: `9`, `8`, `1.7`, `1.6`, `1.5`, `nightly`. Not providing this parameter, or using `latest`, will fallback on the highest stable PrestaShop version (currently `9`).
 
 ## Running this image
 
